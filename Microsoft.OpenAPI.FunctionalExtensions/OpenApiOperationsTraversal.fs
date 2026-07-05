@@ -24,12 +24,16 @@ type RouteMap = {
 
 let private toMethodString (m: HttpMethod) = m.Method
 
-let private schemaRefPointer (schema: IOpenApiSchema) : string option =
-  Microsoft.OpenAPI.FunctionalExtensions.ReferenceAdapters.trySchemaReferenceId schema
-  |> Option.map Microsoft.OpenAPI.FunctionalExtensions.ReferenceAdapters.referencePointer
+let rec private schemaRefPointersFromSchema (schema: IOpenApiSchema) : string list =
+  match Microsoft.OpenAPI.FunctionalExtensions.ReferenceAdapters.trySchemaReferenceId schema with
+  | Some id -> [ Microsoft.OpenAPI.FunctionalExtensions.ReferenceAdapters.referencePointer id ]
+  | None ->
+      match schema with
+      | ArraySchema items -> schemaRefPointersFromSchema items
+      | _ -> []
 
 let private schemaRefPointers (schemas: seq<IOpenApiSchema>) : string list =
-  schemas |> Seq.choose schemaRefPointer |> Seq.distinct |> Seq.toList
+  schemas |> Seq.collect schemaRefPointersFromSchema |> Seq.distinct |> Seq.toList
 
 let private parameterSchemaRefs (parameters: IOpenApiParameter list) : string list =
   parameters
@@ -42,7 +46,7 @@ let private parameterSchemaRefs (parameters: IOpenApiParameter list) : string li
               Microsoft.OpenAPI.FunctionalExtensions.OperationAdapters.schemasFromContent param.Content
               |> List.toSeq
               |> schemaRefPointers
-          | schema -> schemaRefPointer schema |> Option.toList)
+          | schema -> schemaRefPointersFromSchema schema)
   |> List.distinct
 
 let private requestSchemaRefs (request: IOpenApiRequestBody option) : string list =

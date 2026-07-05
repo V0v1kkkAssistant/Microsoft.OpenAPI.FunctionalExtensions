@@ -32,6 +32,7 @@
         <Compile Include="ExampleValidationTests.fs" />
         <Compile Include="ExampleValidationPropertyTests.fs" />
         <Compile Include="ScissorsTests.fs" />
+        <Compile Include="ScissorsEShopTests.fs" />
         <Compile Include="MergeSpecsTests.fs" />
         <Compile Include="AdaptersTests.fs" />
         <Compile Include="SnapshotTests.fs" />

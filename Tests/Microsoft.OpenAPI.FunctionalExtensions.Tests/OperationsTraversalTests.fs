@@ -96,4 +96,12 @@ paths:
         Assert.That(route.ReturnsArray, Is.True)
         Assert.That(route.ReturnsArrayViaData, Is.False)
 
-
+[<Test>]
+let ``e-shop returns array resolves reference schema correctly`` () =
+    match readSpecification "Specifications/e-shop-example.yaml" with
+    | Error e -> Assert.Fail($"Failed to read spec: %A{e}")
+    | Ok doc ->
+        let map = collectRouteMap doc
+        let productsRoute = map.Routes |> Seq.find (fun r -> r.Path = "/products")
+        Assert.That(productsRoute.ReturnsArray, Is.True)
+        Assert.That(productsRoute.ResponseSchemas, Does.Contain("#/components/schemas/Product"))
